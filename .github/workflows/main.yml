@@ -1,0 +1,88 @@
+name: Build Lemuroid USB
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Lemuroid source
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          git init -q lemuroid
+          cd lemuroid
+          git remote add origin https://github.com/Swordfish90/Lemuroid.git
+          git fetch -q --depth 1 origin 3625bc121d5d79fd4b80ce930fb0f3236c9334e8
+          git checkout -q FETCH_HEAD
+          git submodule update --init --recursive --depth 1
+
+      - name: Apply the external drive fix
+        working-directory: lemuroid
+        run: |
+          base64 -d <<'PATCH' | gunzip > ../lemuroid-usb.patch
+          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
+          PATCH
+          git apply --verbose ../lemuroid-usb.patch
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build the APK
+        working-directory: lemuroid
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleFreeDynamicDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lemuroid-usb-apk
+          path: lemuroid/lemuroid-app/build/outputs/apk/freeDynamic/debug/*.apk
+          if-no-files-found: error
